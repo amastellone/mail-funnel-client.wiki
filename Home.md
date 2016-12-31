@@ -74,3 +74,119 @@ To protect data integrity, we have also added a lock to each app using the funne
 **After jobs execute, notify the Jobs table its executed**
 
 We need to add a function to the Resque job queue system that runs everytime after a job is executed. In Resque, you can add a hook to be run before, during and after a job is processed. We need to add a hook to run after the job is processed that modifies the Job in the Jobs table, and says how many times the jobs been run.
+
+
+## Building the Canvas  (FB-API Index Action)
+
+We need to create JSON to build the canvas. This creates a Campaign node, all it's job Nodes, and then creates the connections for all of them. First we iterate over the campaigns and print a node for each. Right now we just display 1 campaign, so this is simple, but the code was written to allow for multiple campaigns to be loaded into view by simply passing multiple Campaign ID's in through POST.  
+
+Here is the code to build the Jobs JSON. It iterates through the jobs, and builds each job with an ID corresponding to it's job ID in the database. It also builds a JobsLocal object to use in the View.  Right now the X increment (left_increment) is static, but there will be an algorithm that will generate the X increment based on the page-width, after we test this code a little further.
+
+```
+		left_increment  = 160
+		right_increment = 160
+		@left_decrement = right_increment
+
+		# TODO: Choose funnel builder column_count from document width
+		column_count    = 5
+
+		count = 0
+		Campaign.where(hooks_constant_id: hook).each do |campaign|
+
+			left  = 0
+			right = 0
+			Job.where(app_id: appid, client_campaign: campaign.id).each do |j|
+				if count % column_count == 0 && count != 0
+					left  = 0
+					right = 0
+					top   = top + top_increment
+				end
+				p 'Adding Job ID ' + appid.to_s
+
+				jl                  = JobLocal.new
+				jl.local_identifier = 'job_' + j.id.to_s
+				jl.hook_identifier  = campaign.hook_identifier
+				jl.subject          = j.subject
+				jl.content          = j.content
+				jl.email_list_id    = j.email_list_id
+				jl.app_id           = j.app_id
+				jl.name             = j.name
+				jl.client_campaign  = j.client_campaign
+				@local_jobs << jl
+
+				operator_title            = (jl.local_identifier).to_s
+				operators[operator_title] =
+					 {
+							"top"                  => top.to_s,
+							"left"                 => left.to_s,
+							"multipleLinksOnInput" => "false",
+							"properties"           => {
+								 "title"   => "Email Job",
+								 "inputs"  => {
+										"input_1" => {
+											 "label" => j.name
+										}
+								 },
+								 "outputs" => {
+										"output_1" => {
+											 "label" => "Next Job:",
+										}
+								 }
+							}
+					 }
+				left                      = left + left_increment
+				right                     = right + right_increment
+				count                     += 1
+			end
+			top = top + top_increment
+		end
+```  
+
+Here we build the links for each:  
+
+```
+connections    = Hash.new
+		link_count     = 0
+		campaign_count = 0
+		last_job_id    = 0
+		Campaign.where(hooks_constant_id: hook).each do |campaign|
+			firstjob = true
+			Job.where(app_id: appid, client_campaign: campaign.id).each do |j|
+				connector_title = ("link_" + link_count.to_s).to_s
+				if firstjob
+					connections[connector_title] =
+						 {
+								"fromOperator"  => "campaign_" + campaign_count.to_s,
+								"fromConnector" => "output_1",
+								"toOperator"    => "job_" + j.id.to_s,
+								"toConnector"   => "input_1"
+						 }
+					campaign_count               += 1
+					firstjob                     = false
+				else
+					connections[connector_title] =
+						 {
+								"fromOperator"  => "job_" + last_job_id.to_s,
+								"fromConnector" => "output_1",
+								"toOperator"    => "job_" + j.id.to_s,
+								"toConnector"   => "input_1"
+						 }
+				end
+				last_job_id = j.id
+				link_count  += 1
+			end
+		end
+
+		data = {
+			 "operators" => operators,
+			 "links"     => connections
+		}
+
+		final_json = JSON.pretty_generate({
+			                               "data" => data
+		                              })
+
+		render json: final_json
+```
+
+We render the JSON for the API
