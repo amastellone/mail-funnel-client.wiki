@@ -80,6 +80,35 @@ We need to add a function to the Resque job queue system that runs everytime aft
 
 We need to create JSON to build the canvas. This creates a Campaign node, all it's job Nodes, and then creates the connections for all of them. First we iterate over the campaigns and print a node for each. Right now we just display 1 campaign, so this is simple, but the code was written to allow for multiple campaigns to be loaded into view by simply passing multiple Campaign ID's in through POST.  
 
+```
+		operators = Hash.new
+
+		# TODO: Convert all Hash Keys to :key format and change from " to ' single quotes
+
+		Campaign.where(hooks_constant_id: hook).each do |campaign|
+
+			operator_title = ("campaign_" + count.to_s).to_s
+
+			operators[operator_title] =
+				 {
+						"top"                  => top.to_s,
+						"left"                 => "80",
+						"multipleLinksOnInput" => "true",
+						"properties"           => {
+							 "title"   => "Campaign",
+							 "inputs"  => {},
+							 "outputs" => {
+									"output_1" => {
+										 "label" => campaign.name + " Jobs:",
+									}
+							 }
+						}
+				 }
+			top                       = top + top_increment
+			count                     += 1
+		end
+```
+
 Here is the code to build the Jobs JSON. It iterates through the jobs, and builds each job with an ID corresponding to it's job ID in the database. It also builds a JobsLocal object to use in the View.  Right now the X increment (left_increment) is static, but there will be an algorithm that will generate the X increment based on the page-width, after we test this code a little further.
 
 ```
