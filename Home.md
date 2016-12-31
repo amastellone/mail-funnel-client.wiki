@@ -45,20 +45,20 @@ The page still generates all the edit-forms and their modal windows, hidden. But
 
 
 **New Node**
-When a new node is created, it is placed on the chart. We can handle this two ways:
+When a new node is created, it is placed on the chart. We can handle this two ways:  
 A) When we create the node, we display an empty form, the user fills out the form, and when he submits it, we generate the Job on the server over REST and re-load the canvas with fresh data. This leaves less room for error.
 
 B) Or we create the node, and leave it until the user saves the chart. When the user saves the chart, we iterate over the new nodes created, and add them all. 
 
 **Delete Node**
-
-A) Delete the node when the button is pressed, using AJAX, and then re-load the canvas with fresh data.
+  
+A) Delete the node when the button is pressed, using AJAX, and then re-load the canvas with fresh data.  
 B) Delete the nodes, then when the user saves the chart, iterate over the chart data and delete all the nodes that do not exist.
 
 **Server-Side**
 
-When we create, update and delete Jobs on the server, we are doing two things. 
-A) Creating, updating or deleting a job from the Jobs table. This is the table that is primarily used for all Jobs.
+When we create, update and delete Jobs on the server, we are doing two things.   
+A) Creating, updating or deleting a job from the Jobs table. This is the table that is primarily used for all Jobs.  
 B) We are ALSO adding, deleting, or deleting-then re-adding (an update) Jobs from the Job queue, for the Resque job-queue worker that uses a Redis backend.
 
 We use Resque-Scheduler which allows us to schedule jobs in the queue that will be executed in the future. We obviously add the entries in the future, based on the user selection in the Funnel-Builder when he creates / updates the job. The limitation here is that we can only create and delete entries from the job-queue. So to update jobs, we actually query the job(s) in the Redis Queue for that job, and delete them and then re-add them.
