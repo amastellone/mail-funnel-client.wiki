@@ -23,7 +23,8 @@ Controller -> View -> AJAX (On-Load) -> FunnelBuilder-API -> Returns Canvas JSON
 **View:** Gets the Campaign_ID, Hook_ID, App_ID and calculates the window width. Makes an AJAX Call immediately, passing all that data  
 **AJAX-Call:** The AJAX Call is made to the Client's local JSON API Server, passing it those variables to construct the canvas.  
 **Funnel-Builder local JSON API** Server running on Client: It takes those variables from the view, including the screen width and campaign ID, builds and returns the JSON String, for the canvas, from those values.  
-**View**: The view receives the JSON built for the canvas, including the correctly placed node's XY coordinates, and it re-loads the canvas components from this JSON String.
+**View**: The view receives the JSON built for the canvas, including the correctly placed node's XY coordinates, and it re-loads the canvas components from this JSON String.  
+
 (** This all happens immediately on page-load, giving the appearance that is's happening when the page loads, but really, the pages loads and then it makes the JSON Call, and then it re-generates the chart)
 
 **Edit / Update Node Feature**
