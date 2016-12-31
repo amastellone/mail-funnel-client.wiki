@@ -3,9 +3,12 @@ We use environment variables for Shopify variables, as well as a few other syste
 
 ## Mail-Funnel Server  
 
-### Shopify App Settings
-# App_URL= http://localhost:3001/api/install
-# Set the callback = http://localhost:3001/api/auth
+When you set your app-settings in the [Shopify App Settings](https://app.shopify.com/services/partners/api_clients); notice on the server, you must use always the /auth/ namespace for the server URL for any of the Shopify API functionality. Everything else like the client activeresource endpoint, should be just to root url '/'. The Shopify App config, should look like this:  
+
+```
+App_URL= http://localhost:3001/api/install
+Set the callback = http://localhost:3001/api/auth
+```
 
 ### Environment Variables
 Mail Funnels Server .env file sets the environment variables for the app and **are loaded into the DB in the seeds file.** They are also in a Rake Task called Bluehelmet:seed_env_vars. This is very important - because if they are changed, you must run the Rake task or re-seed the system. The Rake task was added for use on Production Server.
@@ -43,6 +46,13 @@ MailFunnelConfig.create(name: "dev_shop_name", value: "bluehelmet-dev")
 ```
 
 ## Mail Funnel Client
+
+You need to set the [Shopify App Settings](https://app.shopify.com/services/partners/api_clients) like this, the default url endpoints.   
+
+```
+App_URL= http://localhost:3000
+Set the callback = http://localhost:3000/auth
+```  
 
 The client .env file  
 
