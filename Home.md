@@ -27,6 +27,16 @@ Controller -> View -> AJAX (On-Load) -> FunnelBuilder-API -> Returns Canvas JSON
 
 (** This all happens immediately on page-load, giving the appearance that is's happening when the page loads, but really, the pages loads and then it makes the JSON Call, and then it re-generates the chart)
 
+**Client Funnel-Builder Chart JSON Server API:**  
+
+```
+  post '/fbapi_index' => 'funnel_builder#api_index'
+  post '/fbapi_update' => 'funnel_builder#api_update'
+  post '/fbapi_view' => 'funnel_builder#api_view'
+  post '/fbapi_create' => 'funnel_builder#api_create'
+  post '/fbapi_delete' => 'funnel_builder#api_delete'
+```
+
 **Edit / Update Node Feature**
 
 Initially the modal windows were generated when the page loads, but hidden from the user, until the edit button was clicked, and then each Job's form would appear in a modal window. We ran into an issue with the XY coordinates where we had to implement AJAX, so we added that functionality here accordingly.
